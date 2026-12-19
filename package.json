@@ -1,0 +1,10 @@
+{
+  "name": "ruvo-guard",
+  "version": "1.0.0",
+  "description": "A Claude Code and Codex hook that stops destructive shell commands (rm -rf, git reset --hard, DROP TABLE, curl | sh, force pushes) and says why.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node test/test.mjs" }
+}

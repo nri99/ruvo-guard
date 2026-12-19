@@ -1,0 +1,47 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 6 * * 1' # weekly: notices when Ruvo's gate changes and this copy falls behind
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, node: 22 }
+          - { os: ubuntu-latest, node: 24 }
+          - { os: windows-latest, node: 22 }
+          - { os: macos-latest, node: 22 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node test/test.mjs
+
+  same-gate-as-ruvo:
+    name: lib/safety.js matches Ruvo's server/safety.js
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - run: |
+          curl -fsSL https://raw.githubusercontent.com/nri99/ruvo/main/server/safety.js -o /tmp/ruvo-safety.js
+          if ! cmp -s /tmp/ruvo-safety.js lib/safety.js; then
+            echo "::error::lib/safety.js differs from Ruvo's server/safety.js; copy the new one over and rerun the tests"
+            diff -u lib/safety.js /tmp/ruvo-safety.js || true
+            exit 1
+          fi
+          echo "lib/safety.js is the same as Ruvo's server/safety.js"

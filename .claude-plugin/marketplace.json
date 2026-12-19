@@ -1,0 +1,12 @@
+{
+  "name": "ruvo-guard",
+  "owner": { "name": "nri99" },
+  "metadata": { "description": "Ruvo Guard: stops destructive shell commands before Claude runs them." },
+  "plugins": [
+    {
+      "name": "ruvo-guard",
+      "source": "./",
+      "description": "Asks before Claude runs a destructive shell command, and says why."
+    }
+  ]
+}
